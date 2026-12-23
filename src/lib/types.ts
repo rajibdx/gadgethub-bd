@@ -5,6 +5,9 @@
 export const CATEGORIES = ["earbuds", "chargers", "cables", "screen-protectors"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
+export const HERO_CATEGORIES = ["earbuds", "chargers", "screen-protectors"] as const satisfies readonly Category[];
+export type HeroCategory = (typeof HERO_CATEGORIES)[number];
+
 export const COMPATIBILITIES = ["android", "iphone", "universal"] as const;
 export type Compatibility = (typeof COMPATIBILITIES)[number];
 

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createAdminClient, isAdminClientConfigured } from "./supabase/admin";
-import type { Order, OrderItem, OrderWithItems, Product } from "./types";
+import { HERO_CATEGORIES, type HeroCategory, type Order, type OrderItem, type OrderWithItems, type Product } from "./types";
 
 export interface ProductQuery {
   category?: string;
@@ -36,6 +36,61 @@ export async function getStorefrontProducts(query: ProductQuery = {}): Promise<P
   } catch (error) {
     console.error("[catalog] unexpected error:", error);
     return [];
+  }
+}
+
+/**
+ * Featured products, grouped by the three hero categories and ranked by
+ * completed sales. With no sales history, each group keeps catalog order.
+ */
+export async function getHeroProductGroups(
+  products: Product[],
+): Promise<Record<HeroCategory, Product[]>> {
+  const groups = Object.fromEntries(
+    HERO_CATEGORIES.map((category) => [
+      category,
+      products.filter((product) => product.category === category),
+    ]),
+  ) as Record<HeroCategory, Product[]>;
+
+  if (!products.length || !isAdminClientConfigured()) return groups;
+  const heroProductIds = HERO_CATEGORIES.flatMap((category) =>
+    groups[category].map((product) => product.id),
+  );
+  if (!heroProductIds.length) return groups;
+
+  try {
+    const supabase = createAdminClient();
+    const { data, error } = await supabase
+      .from("order_items")
+      .select("product_id, quantity, orders!inner(order_status)")
+      .not("product_id", "is", null)
+      .in("product_id", heroProductIds)
+      .in("orders.order_status", ["confirmed", "shipped", "delivered"]);
+
+    if (error) {
+      console.error("[catalog] failed to load hero product sales:", error.message);
+      return groups;
+    }
+
+    const unitsSold = new Map<string, number>();
+    for (const row of data ?? []) {
+      if (row.product_id) {
+        unitsSold.set(row.product_id, (unitsSold.get(row.product_id) ?? 0) + row.quantity);
+      }
+    }
+
+    for (const category of HERO_CATEGORIES) {
+      groups[category].sort((a, b) => {
+        const salesDifference = (unitsSold.get(b.id) ?? 0) - (unitsSold.get(a.id) ?? 0);
+        return salesDifference || b.created_at.localeCompare(a.created_at);
+      });
+    }
+
+    return groups;
+  } catch (error) {
+    console.error("[catalog] unexpected error loading hero product sales:", error);
+    return groups;
   }
 }
 
