@@ -40,8 +40,8 @@ export async function getStorefrontProducts(query: ProductQuery = {}): Promise<P
 }
 
 /**
- * Featured products, grouped by the three hero categories and ranked by
- * completed sales. With no sales history, each group keeps catalog order.
+ * Up to three featured products per hero category, ranked by completed sales.
+ * With no sales history, each group keeps catalog order.
  */
 export async function getHeroProductGroups(
   products: Product[],
@@ -53,11 +53,16 @@ export async function getHeroProductGroups(
     ]),
   ) as Record<HeroCategory, Product[]>;
 
-  if (!products.length || !isAdminClientConfigured()) return groups;
+  const topThree = () =>
+    Object.fromEntries(
+      HERO_CATEGORIES.map((category) => [category, groups[category].slice(0, 3)]),
+    ) as Record<HeroCategory, Product[]>;
+
+  if (!products.length || !isAdminClientConfigured()) return topThree();
   const heroProductIds = HERO_CATEGORIES.flatMap((category) =>
     groups[category].map((product) => product.id),
   );
-  if (!heroProductIds.length) return groups;
+  if (!heroProductIds.length) return topThree();
 
   try {
     const supabase = createAdminClient();
@@ -70,7 +75,7 @@ export async function getHeroProductGroups(
 
     if (error) {
       console.error("[catalog] failed to load hero product sales:", error.message);
-      return groups;
+      return topThree();
     }
 
     const unitsSold = new Map<string, number>();
@@ -87,10 +92,10 @@ export async function getHeroProductGroups(
       });
     }
 
-    return groups;
+    return topThree();
   } catch (error) {
     console.error("[catalog] unexpected error loading hero product sales:", error);
-    return groups;
+    return topThree();
   }
 }
 

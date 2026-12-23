@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DELIVERY_FEES } from "@/lib/constants";
 import { formatBDT } from "@/lib/format";
 import type { HeroCategory, Product } from "@/lib/types";
-import { HeroProductCarousel } from "./HeroProductCarousel";
+import { HeroProductCards } from "./HeroProductCards";
 
 /**
  * Hero banner. Static, server-rendered; the CTA scrolls to the catalog
@@ -23,8 +23,8 @@ export function Hero({
         <div className="absolute -bottom-32 -left-16 size-80 rounded-full bg-emerald-500/10 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
-        <div>
+      <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+        <div className="max-w-3xl">
           <p className="inline-flex items-center gap-2 rounded-full border border-brand-400/30 bg-brand-400/10 px-3 py-1 text-xs font-semibold text-brand-300">
             <Zap className="size-3.5" aria-hidden /> Android · iPhone · Universal
           </p>
@@ -74,7 +74,7 @@ export function Hero({
           </dl>
         </div>
 
-        <HeroProductCarousel productGroups={productGroups} />
+        <HeroProductCards productGroups={productGroups} />
       </div>
     </section>
   );
