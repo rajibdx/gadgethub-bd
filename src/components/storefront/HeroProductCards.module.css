@@ -54,7 +54,7 @@
 .cardShell {
   width: 100%;
   max-width: 290px;
-  height: 300px;
+  height: 340px;
   perspective: 1000px;
 }
 
@@ -156,10 +156,10 @@
 .productImage {
   position: absolute;
   z-index: 3;
-  top: 24px;
+  top: 12px;
   right: 22px;
-  width: 138px;
-  height: 138px;
+  width: 120px;
+  height: 120px;
   object-fit: contain;
   filter: drop-shadow(0 12px 10px rgb(5 71 17 / 25%));
   transform: translate3d(0, 0, 110px);
